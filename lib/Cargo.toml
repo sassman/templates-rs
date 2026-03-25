@@ -1,0 +1,13 @@
+[package]
+name = "{{project-name}}"
+version = "0.1.0"
+edition = "{{rust_edition}}"
+authors = ["{{authors}}"]
+description = "{{description}}"
+license = "{{license}}"
+repository = "https://github.com/{{username}}/{{project-name}}"
+{% if publish_to_crates_io == false %}
+publish = false
+{% endif %}
+
+[dependencies]

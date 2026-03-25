@@ -1,0 +1,54 @@
+[template]
+description = "GitHub Actions CI pipelines for Rust projects"
+
+[placeholders.project_kind]
+type = "string"
+prompt = "What kind of project?"
+choices = ["lib", "bin"]
+
+[placeholders.use_shared_workflows]
+type = "bool"
+prompt = "Use sassman/.github shared reusable workflows?"
+default = false
+
+# The following prompts are only shown when NOT using shared workflows,
+# since the shared workflows control these settings themselves.
+[conditional.'use_shared_workflows == false'.placeholders]
+code_coverage = { type = "bool", prompt = "Enable code coverage (codecov)?", default = false }
+platforms = { type = "array", prompt = "Which platforms to include in CI and release targets?", choices = ["linux", "macos", "windows"], default = ["linux", "macos", "windows"] }
+
+[placeholders.publish_to_crates_io]
+type = "bool"
+prompt = "Publish to crates.io?"
+default = true
+
+[placeholders.dependabot]
+type = "bool"
+prompt = "Enable Dependabot?"
+default = true
+
+[placeholders.funding]
+type = "bool"
+prompt = "Add GitHub funding/sponsorship config?"
+default = true
+
+[placeholders.release_plz_mode]
+type = "string"
+prompt = "Release-plz mode?"
+choices = ["pr-only", "pr+publish"]
+default = "pr-only"
+
+[conditional.'project_kind == "lib"']
+ignore = [".github/workflows/release-binary-assets.yml"]
+
+[conditional.'dependabot == false']
+ignore = [".github/dependabot.yml"]
+
+[conditional.'funding == false']
+ignore = [".github/FUNDING.yml"]
+
+[conditional.'use_shared_workflows == true']
+ignore = [".github/workflows/build.yml"]
+
+[conditional.'use_shared_workflows == false']
+ignore = [".github/workflows/build-shared.yml"]

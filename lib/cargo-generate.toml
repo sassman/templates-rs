@@ -1,0 +1,35 @@
+[template]
+description = "Rust library template with opinionated error types"
+exclude = [
+    "src/error.rs",
+    "src/types.rs",
+]
+
+[hooks]
+post = ["post-script.rhai"]
+
+[placeholders.description]
+type = "string"
+prompt = "Project description (one-liner for Cargo.toml)"
+
+[placeholders.license]
+type = "string"
+prompt = "License?"
+choices = ["MIT", "Apache-2.0", "MIT OR Apache-2.0"]
+default = "MIT"
+
+[placeholders.rust_edition]
+type = "string"
+prompt = "Rust edition?"
+default = "2024"
+
+[placeholders.publish_to_crates_io]
+type = "bool"
+prompt = "Publish to crates.io?"
+default = true
+
+[conditional.'license == "MIT"']
+ignore = ["LICENSE-APACHE"]
+
+[conditional.'license == "Apache-2.0"']
+ignore = ["LICENSE-MIT"]

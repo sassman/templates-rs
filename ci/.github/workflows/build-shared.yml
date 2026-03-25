@@ -1,0 +1,24 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/docs/**"
+      - "**.md"
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "**/docs/**"
+      - "**.md"
+
+jobs:
+  build:
+    uses: sassman/.github/.github/workflows/build.yml@main
+{%- if code_coverage %}
+
+  coverage:
+    uses: sassman/.github/.github/workflows/coverage.yml@main
+    secrets:
+      CODECOV_TOKEN: {% raw %}${{ secrets.CODECOV_TOKEN }}{% endraw %}
+{%- endif %}

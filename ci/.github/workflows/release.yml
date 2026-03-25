@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build
+    uses: ./.github/workflows/build.yml
+{%- if publish_to_crates_io %}
+
+  publish:
+    name: Publish to crates.io
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: katyo/publish-crates@v2
+        with:
+          registry-token: {% raw %}${{ secrets.CARGO_REGISTRY_TOKEN }}{% endraw %}
+{%- endif %}
+
+  release:
+    name: GitHub Release
+{%- if publish_to_crates_io %}
+    needs: publish
+{%- else %}
+    needs: build
+{%- endif %}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get version from tag
+        id: tag
+        run: {% raw %}echo "version=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"{% endraw %}
+      - name: Read changelog
+        id: changelog
+        uses: mindsers/changelog-reader-action@v2
+        with:
+          version: {% raw %}${{ steps.tag.outputs.version }}{% endraw %}
+      - name: Create GitHub Release
+        uses: ncipollo/release-action@v1
+        with:
+          body: {% raw %}${{ steps.changelog.outputs.changes }}{% endraw %}
+          prerelease: {% raw %}${{ steps.changelog.outputs.status == 'prereleased' }}{% endraw %}

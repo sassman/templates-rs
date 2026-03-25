@@ -1,0 +1,79 @@
+name: Release Binary Assets
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: {% raw %}Build (${{ matrix.target }}){% endraw %}
+    runs-on: {% raw %}${{ matrix.os }}{% endraw %}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+{%- if platforms contains "linux" %}
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            use_cross: true
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-latest
+            use_cross: true
+{%- endif %}
+{%- if platforms contains "macos" %}
+          - target: x86_64-apple-darwin
+            os: macos-latest
+            use_cross: false
+          - target: aarch64-apple-darwin
+            os: macos-latest
+            use_cross: false
+{%- endif %}
+{%- if platforms contains "windows" %}
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            use_cross: false
+{%- endif %}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: {% raw %}${{ matrix.target }}{% endraw %}
+
+      - name: Install cross
+        if: {% raw %}${{ matrix.use_cross }}{% endraw %}
+        run: cargo install cross --locked
+
+      - name: Build
+        shell: bash
+        run: |
+          {% raw %}if [ "${{ matrix.use_cross }}" = "true" ]; then
+            cross build --release --target ${{ matrix.target }}
+          else
+            cargo build --release --target ${{ matrix.target }}
+          fi{% endraw %}
+
+      - name: Smoke test
+        if: {% raw %}${{ !matrix.use_cross }}{% endraw %}
+        shell: bash
+        run: {% raw %}./target/${{ matrix.target }}/release/{% endraw %}{{project-name}} --help
+
+      - name: Package
+        shell: bash
+        run: |
+          {% raw %}cd target/${{ matrix.target }}/release
+          if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
+            7z a ../../../{% endraw %}{{project-name}}{% raw %}-${{ matrix.target }}.zip {% endraw %}{{project-name}}{% raw %}.exe
+          else
+            tar czf ../../../{% endraw %}{{project-name}}{% raw %}-${{ matrix.target }}.tar.gz {% endraw %}{{project-name}}
+          fi
+
+      - name: Upload
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: "{{project-name}}{% raw %}-${{ matrix.target }}{% endraw %}.*"
+          allowUpdates: true
+          omitBodyDuringUpdate: true

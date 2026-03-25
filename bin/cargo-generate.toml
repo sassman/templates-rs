@@ -1,0 +1,58 @@
+[template]
+description = "Rust binary template with cli/tui/gui/xtask variations"
+exclude = [
+    "src/main-cli.rs",
+    "src/main-tui.rs",
+    "src/main-gui.rs",
+    "src/main-xtask.rs",
+    "src/views/**",
+    "src/tasks/**",
+]
+
+[hooks]
+pre = ["pre-script.rhai"]
+post = ["post-script.rhai"]
+
+[placeholders.description]
+type = "string"
+prompt = "Project description (one-liner for Cargo.toml)"
+
+[placeholders.license]
+type = "string"
+prompt = "License?"
+choices = ["MIT", "Apache-2.0", "MIT OR Apache-2.0"]
+default = "MIT"
+
+[placeholders.rust_edition]
+type = "string"
+prompt = "Rust edition?"
+default = "2024"
+
+[placeholders.publish_to_crates_io]
+type = "bool"
+prompt = "Publish to crates.io?"
+default = true
+
+[placeholders.project_type]
+type = "string"
+prompt = "Project type?"
+choices = ["cli", "tui", "gui", "xtask"]
+default = "cli"
+
+[conditional.'license == "MIT"']
+ignore = ["LICENSE-APACHE"]
+
+[conditional.'license == "Apache-2.0"']
+ignore = ["LICENSE-MIT"]
+
+[conditional.'project_type == "cli"']
+ignore = ["src/main-tui.rs", "src/main-gui.rs", "src/main-xtask.rs", "src/views", "src/tasks"]
+
+[conditional.'project_type == "tui"']
+ignore = ["src/main-cli.rs", "src/main-gui.rs", "src/main-xtask.rs", "src/tasks"]
+
+[conditional.'project_type == "gui"']
+ignore = ["src/main-cli.rs", "src/main-tui.rs", "src/main-xtask.rs", "src/tasks"]
+
+[conditional.'project_type == "xtask"']
+ignore = ["src/main-cli.rs", "src/main-tui.rs", "src/main-gui.rs", "src/views"]
